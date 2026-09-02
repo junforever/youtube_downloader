@@ -1,0 +1,12 @@
+services:
+  python:
+    build: .
+    container_name: youtube_downloader
+    restart: always
+    working_dir: /app
+    volumes:
+      - ./videos:/app/videos
+      - ./mp3:/app/mp3
+      - ./cookies.txt:/app/cookies.txt:ro
+    network_mode: 'host'
+    command: sh -c "tail -f /dev/null"

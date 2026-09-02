@@ -1,0 +1,6 @@
+.env
+node_modules/
+.vscode
+videos/
+mp3/
+cookies.txt
