@@ -74,9 +74,12 @@ YouTube cuenta con medidas antibot que pueden bloquear peticiones con errores `H
 
 1. Instala la extensión para navegadores basados en Chromium (Chrome, Brave, Edge, Opera):
    👉 **[Get cookies.txt LOCALLY (Chrome Web Store)](https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc)**
+   ![Extension Cookies](img/extension-cookies.png)
 2. Abre tu navegador, ingresa a **YouTube** con tu cuenta iniciada y **reproduce unos segundos de cualquier video**.
-3. Haz clic en el icono de la extensión **Get cookies.txt LOCALLY** y pulsa en **Export**.
+3. Haz clic en el icono de la extensión **Get cookies.txt LOCALLY** y pulsa en **Export All Cookies**.
+   ![Export Cookies](img/export-cookies.png)
 4. Guarda o mueve el archivo descargado a la raíz de este proyecto con el nombre exacto **`cookies.txt`**.
+   ![Guardar Cookies](img/guardar-cookies.png)
 5. ⚠️ **Importante:** **No cierres sesión (Log out)** en YouTube en el navegador tras exportar las cookies, ya que Google invalidaría inmediatamente los tokens de sesión exportados.
 
 > 💡 _Nota: El script detectará automáticamente si `cookies.txt` está presente y lo utilizará de forma transparente._
