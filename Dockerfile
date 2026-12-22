@@ -6,6 +6,9 @@ RUN apk add --no-cache \
     nodejs \
     ca-certificates
 
+# Invalidar caché solo desde esta capa al actualizar yt-dlp (--build-arg YTDLP_CACHE_BUST=...)
+ARG YTDLP_CACHE_BUST=1
+
 # Instalar yt-dlp con dependencias recomendadas e impersonación de navegador
 # Repo de github https://github.com/yt-dlp/yt-dlp/
 RUN pip install --no-cache-dir "yt-dlp[default,curl-cffi]"

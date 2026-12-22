@@ -49,14 +49,20 @@ git clone <URL_DE_TU_REPOSITORIO>
 cd youtube_downloader
 ```
 
-### 2. Crear las carpetas de destino
+### 2. Crear las carpetas de destino y `cookies.txt`
 
-Para que los archivos descargados dentro del contenedor persistan en tu máquina local, debes crear en la raíz del proyecto las carpetas `videos` y `mp3`:
+Para que los archivos descargados persistan en tu máquina local y Docker no cree una carpeta vacía en lugar del archivo `cookies.txt`, crea en la raíz del proyecto `videos`, `mp3` y un `cookies.txt` inicial:
 
-**En Linux / macOS / Git Bash / PowerShell:**
+**En Linux / macOS / Git Bash:**
 
 ```bash
-mkdir -p videos mp3
+mkdir -p videos mp3 && touch cookies.txt
+```
+
+**En Windows (PowerShell):**
+
+```powershell
+mkdir videos, mp3 -Force | Out-Null; if (!(Test-Path cookies.txt)) { New-Item -ItemType File cookies.txt | Out-Null }
 ```
 
 **En Windows (CMD):**
@@ -64,6 +70,7 @@ mkdir -p videos mp3
 ```cmd
 mkdir videos
 mkdir mp3
+type nul >> cookies.txt
 ```
 
 ---
@@ -174,7 +181,17 @@ Si prefieres no usar la consola de comandos de tu sistema:
 - **Causa:** Las cookies de YouTube expiraron o se cerró la sesión en el navegador.
 - **Solución:** Vuelve a exportar un nuevo `cookies.txt` desde tu navegador siguiendo el [Paso 3](#3-configurar-cookiestxt-evitar-bloqueos-y-error-sign-in-to-confirm-youre-not-a-bot-) y reemplaza el archivo en la raíz del proyecto.
 
-### 2. Cambios en el script `descargar.sh` o `Dockerfile`
+### 2. Error `Error solving n challenge` / `Requested format is not available` (actualizar `yt-dlp`)
+
+- **Causa:** YouTube cambia su reproductor JS con frecuencia y la versión instalada de `yt-dlp` / `yt-dlp-ejs` quedó desactualizada. Un `docker compose up -d --build` normal reutiliza la caché de Docker y no vuelve a ejecutar `pip install`.
+- **Solución:** Reconstruye invalidando solo la capa de `yt-dlp` (pasa cualquier valor nuevo en `YTDLP_CACHE_BUST`, por ejemplo la fecha de hoy) sin reinstalar `ffmpeg` ni `nodejs`:
+
+```bash
+docker compose build --build-arg YTDLP_CACHE_BUST=20261222
+docker compose up -d
+```
+
+### 3. Cambios en el script `descargar.sh` o `Dockerfile`
 
 Si realizas alguna modificación a los archivos del repositorio, reconstruye el contenedor para aplicar los cambios:
 

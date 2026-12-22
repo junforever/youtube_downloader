@@ -82,29 +82,38 @@ handle_download_error() {
   exit $exit_code
 }
 
-# Detectar si existe archivo de cookies y copiar a /tmp (permite escritura a yt-dlp)
-COOKIE_OPT=""
-if [ -f "/app/cookies.txt" ]; then
-  echo "🍪 Archivo de cookies detectado (/app/cookies.txt)"
-  cp /app/cookies.txt /tmp/cookies.txt
-  COOKIE_OPT="--cookies /tmp/cookies.txt"
-elif [ -f "cookies.txt" ]; then
-  echo "🍪 Archivo de cookies detectado (cookies.txt)"
-  cp cookies.txt /tmp/cookies.txt
-  COOKIE_OPT="--cookies /tmp/cookies.txt"
+# Determinar directorio base de salida (/app dentro del contenedor, directorio actual fuera)
+BASE_DIR="."
+if [ -d "/app/videos" ] && [ -d "/app/mp3" ]; then
+  BASE_DIR="/app"
 fi
 
-# Ejecutar descarga con manejo de errores
+# Detectar si existe un archivo de cookies no vacío y copiar a /tmp (permite escritura a yt-dlp)
+set --
+if [ -d "/app/cookies.txt" ]; then
+  echo "⚠️  Aviso: /app/cookies.txt es un directorio, no un archivo." >&2
+  echo "   Esto ocurre si levantaste Docker antes de crear cookies.txt." >&2
+  echo "   Elimina la carpeta cookies.txt, crea el archivo y reinicia el contenedor." >&2
+elif [ -f "/app/cookies.txt" ] && [ -s "/app/cookies.txt" ]; then
+  echo "🍪 Archivo de cookies detectado (/app/cookies.txt)"
+  cp /app/cookies.txt /tmp/cookies.txt
+  set -- --cookies /tmp/cookies.txt
+elif [ -f "cookies.txt" ] && [ -s "cookies.txt" ]; then
+  echo "🍪 Archivo de cookies detectado (cookies.txt)"
+  cp cookies.txt /tmp/cookies.txt
+  set -- --cookies /tmp/cookies.txt
+fi
+
+# Ejecutar descarga capturando el código de salida real
+exit_code=0
 if $audio; then
   echo "🎵 Descargando audio en formato MP3..."
-  if ! yt-dlp $COOKIE_OPT -x --audio-format mp3 -o "mp3/%(title)s.%(ext)s" "$url"; then
-    handle_download_error $?
-  fi
+  yt-dlp "$@" -x --audio-format mp3 -o "${BASE_DIR}/mp3/%(title)s.%(ext)s" "$url" || exit_code=$?
+  [ "$exit_code" -eq 0 ] || handle_download_error "$exit_code"
   echo "✅ Audio descargado exitosamente en la carpeta 'mp3/'"
 else
   echo "🎬 Descargando video en formato MP4..."
-  if ! yt-dlp $COOKIE_OPT --merge-output-format mp4 -o "videos/%(title)s.%(ext)s" "$url"; then
-    handle_download_error $?
-  fi
+  yt-dlp "$@" --merge-output-format mp4 -o "${BASE_DIR}/videos/%(title)s.%(ext)s" "$url" || exit_code=$?
+  [ "$exit_code" -eq 0 ] || handle_download_error "$exit_code"
   echo "✅ Video descargado exitosamente en la carpeta 'videos/'"
 fi
